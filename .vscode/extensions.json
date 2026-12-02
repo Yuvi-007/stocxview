@@ -1,0 +1,12 @@
+{
+  "recommendations": [
+    "ms-python.python",
+    "charliermarsh.ruff",
+    "ms-azuretools.vscode-docker",
+    "github.vscode-pull-request-github",
+    "mhutchie.git-graph",
+    "ms-vsliveshare.vsliveshare",
+    "esbenp.prettier-vscode",
+    "humao.rest-client"
+  ]
+}

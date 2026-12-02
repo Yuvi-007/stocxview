@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: stocxview-postgres
+    env_file: .env
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    networks:
+      - stocxview-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-stocx_admin} -d ${POSTGRES_DB:-stocxview}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+networks:
+  stocxview-net:
+    name: stocxview-net
+    driver: bridge

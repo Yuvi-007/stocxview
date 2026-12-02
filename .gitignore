@@ -1,0 +1,27 @@
+# Environment & Secrets
+.env
+*.local
+
+# Python & Caches
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ruff_cache/
+.pytest_cache/
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+
+# Docker / Spark / Data Lakes
+spark-warehouse/
+metastore_db/
+derby.log
+*.parquet
+*.log
+
+# OS & Other IDEs
+.DS_Store
+Thumbs.db
+.idea/
