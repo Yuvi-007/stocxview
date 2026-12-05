@@ -20,7 +20,7 @@ Issue approved by the Tech Lead BEFORE anyone edits code.
   (custom spark/Dockerfile uses USER root -> pip install
   vaderSentiment psycopg2-binary -> USER spark)
 - PostgreSQL: postgres:16-alpine
-- MinIO (Local S3 Lake): minio/minio:RELEASE.2025-04-22T22-12-26Z
+- MinIO (Local S3 Lake): pgsty/minio:RELEASE.2026-08-04T00-00-00Z
   (full Web Console; local stocxview-net dev only)
 - Apache Airflow: apache/airflow:2.10.2-python3.11
   (custom storage/airflow/Dockerfile adds pyarrow s3fs psycopg2-binary)
