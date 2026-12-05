@@ -286,7 +286,7 @@ Frontend UI Rules (React + Tailwind, built with Claude Code using this exact spe
 ---
 
 - Phase 0 (Day 1 AM): Repo setup, branch protection, Kanban board, Docker sanity check, 5 practice README PRs.
-  - Gate 0: All 6 laptops clone, run `docker compose up -d` (Postgres healthy), and merge practice PR.
+  - Gate 0: All 6 laptops clone, run `docker compose --profile core up -d` (Postgres healthy), and merge practice PR.
 - Phase 1 (Day 1 PM): Lock `contracts/`, sample `replay_data/`, full `core` Docker stack, SQL DDL, mock API & UI scaffold.
   - Gate 1: `core` profile boots healthy; all 5 mock FastAPI routes return valid JSON.
 - Phase 2 (Day 2): Parallel component build on individual `feat/*` branches against locked contracts.
