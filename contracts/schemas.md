@@ -22,10 +22,12 @@
   "url_hash": "a9f3c2e1b8...",
   "headline": "Jio announces new 5G enterprise cloud partnership",
   "source": "Economic Times",
-  "url": "[https://economictimes.indiatimes.com/](https://economictimes.indiatimes.com/)...",
+  "url": "https://economictimes.indiatimes.com/markets/stocks/news/sample-headline",
   "published_at": "2026-12-04T04:45:00Z"
 }
 ```
+
+- **Alias Precedence:** Match aliases longest-string-first (case-insensitive) so `"Kotak Mahindra"` resolves to `KOTAKBANK.NS` before `"Mahindra"` matches `M&M.NS`.
 
 ### `market-news-dlq` (Dead Letter Queue)
 
