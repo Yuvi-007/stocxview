@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 from datetime import datetime, timezone
 
+import psycopg2
 from dotenv import load_dotenv
 from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
@@ -61,6 +62,75 @@ def process_batch(df, batch_id: int) -> None:
     rows = enriched.collect()
     print(f"[batch {batch_id}] processed {len(rows)} rows at {utc_now_iso()}")
 
+    if os.getenv("ENABLE_POSTGRES_UPSERT", "false").strip().lower() == "true":
+        upsert_rows_to_postgres(rows)
+
+
+# --- PASTE THE TWO NEW FUNCTIONS RIGHT HERE (ABOVE def main()) ---
+
+def build_kafka_stream(spark: SparkSession):
+    """Read live messages from Kafka using settings from .env."""
+    bootstrap = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "kafka:9092")
+    topic = os.getenv("KAFKA_TOPIC_MARKET", "market-ticks")
+    starting_offsets = os.getenv("KAFKA_STARTING_OFFSETS", "latest")
+
+    raw_df = (
+        spark.readStream.format("kafka")
+        .option("kafka.bootstrap.servers", bootstrap)
+        .option("subscribe", topic)
+        .option("startingOffsets", starting_offsets)
+        .load()
+    )
+
+    return (
+        raw_df.selectExpr("CAST(value AS STRING) AS json_payload")
+        .select(F.from_json(F.col("json_payload"), get_input_schema()).alias("data"))
+        .select("data.*")
+    )
+
+
+def upsert_rows_to_postgres(rows) -> None:
+    """Save or update scored rows in PostgreSQL using .env credentials."""
+    if not rows:
+        return
+
+    conn = psycopg2.connect(
+        host=os.getenv("POSTGRES_HOST", "postgres"),
+        port=int(os.getenv("POSTGRES_PORT", "5432")),
+        dbname=os.getenv("POSTGRES_DB", "stocxview"),
+        user=os.getenv("POSTGRES_USER", "postgres"),
+        password=os.getenv("POSTGRES_PASSWORD", ""),
+    )
+    sql = """
+        INSERT INTO stream_sentiment (
+            symbol, headline, price, event_time_utc, sentiment_score, sentiment_label, processed_at_utc
+        )
+        VALUES (%s, %s, %s, %s, %s, %s, %s)
+        ON CONFLICT (symbol, event_time_utc)
+        DO UPDATE SET
+            headline = EXCLUDED.headline,
+            price = EXCLUDED.price,
+            sentiment_score = EXCLUDED.sentiment_score,
+            sentiment_label = EXCLUDED.sentiment_label,
+            processed_at_utc = EXCLUDED.processed_at_utc;
+    """
+    payload = [
+        (
+            r["symbol"],
+            r["headline"],
+            r["price"],
+            r["event_time_utc"],
+            r["sentiment_score"],
+            r["sentiment_label"],
+            r["processed_at_utc"],
+        )
+        for r in rows
+    ]
+    with conn:
+        with conn.cursor() as cur:
+            cur.executemany(sql, payload)
+    conn.close()
+
 
 def main() -> None:
     stream_mode = os.getenv("STREAM_MODE", "rate").strip().lower()
@@ -84,25 +154,30 @@ def main() -> None:
         spark.stop()
         return
 
-    rate_df = (
-        spark.readStream.format("rate")
-        .option("rowsPerSecond", int(os.getenv("SPARK_RATE_ROWS_PER_SEC", "1")))
-        .load()
-        .select(
-            F.lit("NIFTY").alias("symbol"),
-            F.lit("Market steady with strong growth").alias("headline"),
-            F.lit(24000.0).alias("price"),
-            F.date_format(F.col("timestamp"), "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").alias("event_time_utc"),
+    if stream_mode == "kafka":
+        source_df = build_kafka_stream(spark)
+        checkpoint_subdir = "kafka_stream"
+    else:
+        source_df = (
+            spark.readStream.format("rate")
+            .option("rowsPerSecond", int(os.getenv("SPARK_RATE_ROWS_PER_SEC", "1")))
+            .load()
+            .select(
+                F.lit("NIFTY").alias("symbol"),
+                F.lit("Market steady with strong growth").alias("headline"),
+                F.lit(24000.0).alias("price"),
+                F.date_format(F.col("timestamp"), "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").alias("event_time_utc"),
+            )
         )
-    )
+        checkpoint_subdir = "rate_stream"
 
     checkpoint_path = os.path.join(
         os.getenv("SPARK_CHECKPOINT_DIR", "/tmp/stocxview-checkpoints"),
-        "rate_stream",
+        checkpoint_subdir,
     )
 
     query = (
-        rate_df.writeStream.outputMode("update")
+        source_df.writeStream.outputMode("update")
         .option("checkpointLocation", checkpoint_path)
         .foreachBatch(process_batch)
         .start()
@@ -110,6 +185,7 @@ def main() -> None:
     query.awaitTermination(timeout=5)
     query.stop()
     spark.stop()
+
 
 
 if __name__ == "__main__":
