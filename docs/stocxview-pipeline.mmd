@@ -1,0 +1,67 @@
+flowchart TB
+    subgraph SRC[Data sources]
+        YF[Yahoo Finance<br/>1-min prices, 20 tickers]
+        RSS[News RSS feeds<br/>ET, Livemint, Moneycontrol, Google News]
+        REP[Replay files<br/>nifty20_prices.csv, market_news.jsonl<br/>Nifty 20 rows only, others skipped]
+    end
+
+    subgraph ING[Ingestion, MODE=LIVE or REPLAY]
+        PP[price_producer.py]
+        NP[news_producer.py]
+        RR[replay_runner.py<br/>one synced clock, 5-10x speed]
+    end
+
+    subgraph KAFKA[Kafka 3.9 KRaft]
+        T1[[stock-prices<br/>key: ticker]]
+        T2[[market-news<br/>key: url_hash]]
+        T3[[market-news-dlq]]
+    end
+
+    subgraph SPARK[Spark Structured Streaming, 10 s micro-batches, docker compose profile: stream]
+        direction LR
+        S1[Validate JSON<br/>bad records to DLQ]
+        S2[Dedupe news<br/>10-min watermark on url_hash]
+        S3[Map headline to ticker<br/>aliases.json]
+        S4[VADER sentiment<br/>-1 to +1]
+        S5[15-min windows<br/>sliding every 5 min]
+    end
+
+    subgraph MINIO[MinIO cold lake]
+        B1[(bronze-raw<br/>raw events, DLQ archive)]
+        B2[(silver-parquet<br/>year/month/day)]
+        B3[(spark-checkpoints<br/>one folder per query)]
+    end
+
+    subgraph PG[PostgreSQL 16 hot store, 14 days]
+        P1[(stock_prices)]
+        P2[(news_events)]
+        P3[(sentiment_rollups)]
+        P4[(daily_summaries)]
+    end
+
+    AF{{Airflow DAG stocxview_eod_summary<br/>Mon-Fri 4:00 pm IST}}
+    API[FastAPI :8000<br/>status, tickers, chart, news, summaries]
+    UI([React + Vite :5173<br/>Home, Companies, News, Daily recap])
+
+    YF --> PP
+    RSS --> NP
+    REP --> RR
+    PP --> T1
+    NP --> T2
+    RR --> T1
+    RR --> T2
+    ING -.->|malformed replay and RSS records| T3
+
+    T1 --> S1
+    T2 --> S1
+    S1 -->|malformed| T3
+    S1 --> S2 --> S3 --> S4 --> S5
+
+    SPARK -.->|raw + DLQ, Parquet, checkpoints| MINIO
+    SPARK ==>|foreachBatch upsert ON CONFLICT<br/>prices, headlines, 15-min rollups| PG
+
+    MINIO -->|day's silver Parquet| AF
+    AF ==>|write daily_summaries<br/>delete rows over 14 days| PG
+
+    PG --> API
+    API -->|polled every 10 s| UI

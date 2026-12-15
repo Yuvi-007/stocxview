@@ -20,7 +20,7 @@ Issue approved by the Tech Lead BEFORE anyone edits code.
   (custom spark/Dockerfile uses USER root -> pip install
   vaderSentiment psycopg2-binary -> USER spark)
 - PostgreSQL: postgres:16-alpine
-- MinIO (Local S3 Lake): minio/minio:RELEASE.2025-04-22T22-12-26Z
+- MinIO (Local S3 Lake): pgsty/minio:RELEASE.2026-08-04T00-00-00Z
   (full Web Console; local stocxview-net dev only)
 - Apache Airflow: apache/airflow:2.10.2-python3.11
   (custom storage/airflow/Dockerfile adds pyarrow s3fs psycopg2-binary)
@@ -286,7 +286,7 @@ Frontend UI Rules (React + Tailwind, built with Claude Code using this exact spe
 ---
 
 - Phase 0 (Day 1 AM): Repo setup, branch protection, Kanban board, Docker sanity check, 5 practice README PRs.
-  - Gate 0: All 6 laptops clone, run `docker compose up -d` (Postgres healthy), and merge practice PR.
+  - Gate 0: All 6 laptops clone, run `docker compose --profile core up -d` (Postgres healthy), and merge practice PR.
 - Phase 1 (Day 1 PM): Lock `contracts/`, sample `replay_data/`, full `core` Docker stack, SQL DDL, mock API & UI scaffold.
   - Gate 1: `core` profile boots healthy; all 5 mock FastAPI routes return valid JSON.
 - Phase 2 (Day 2): Parallel component build on individual `feat/*` branches against locked contracts.

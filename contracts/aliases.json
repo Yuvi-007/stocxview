@@ -1,0 +1,52 @@
+{
+  "default_ticker": "MARKET_GENERAL",
+  "tickers": [
+    "RELIANCE.NS",
+    "TCS.NS",
+    "HDFCBANK.NS",
+    "ICICIBANK.NS",
+    "INFY.NS",
+    "BHARTIARTL.NS",
+    "SBIN.NS",
+    "ITC.NS",
+    "LT.NS",
+    "HINDUNILVR.NS",
+    "BAJFINANCE.NS",
+    "AXISBANK.NS",
+    "KOTAKBANK.NS",
+    "MARUTI.NS",
+    "SUNPHARMA.NS",
+    "HCLTECH.NS",
+    "TITAN.NS",
+    "NTPC.NS",
+    "M&M.NS",
+    "WIPRO.NS"
+  ],
+  "aliases": {
+    "RELIANCE.NS": ["Reliance", "Reliance Industries", "RIL", "Jio", "Ambani"],
+    "TCS.NS": ["TCS", "Tata Consultancy", "Tata Consultancy Services"],
+    "HDFCBANK.NS": ["HDFC Bank", "HDFC", "HDFCBANK"],
+    "ICICIBANK.NS": ["ICICI Bank", "ICICI", "ICICIBANK"],
+    "INFY.NS": ["Infosys", "Infy", "INFY"],
+    "BHARTIARTL.NS": ["Bharti Airtel", "Airtel", "Bharti", "BHARTIARTL"],
+    "SBIN.NS": ["SBI", "State Bank", "State Bank of India", "SBIN"],
+    "ITC.NS": ["ITC", "ITC Limited", "ITC Hotels"],
+    "LT.NS": ["L&T", "Larsen", "Larsen & Toubro", "Larsen and Toubro"],
+    "HINDUNILVR.NS": ["HUL", "Hindustan Unilever", "HINDUNILVR"],
+    "BAJFINANCE.NS": ["Bajaj Finance", "BFL", "BAJFINANCE"],
+    "AXISBANK.NS": ["Axis Bank", "AXISBANK"],
+    "KOTAKBANK.NS": ["Kotak Bank", "Kotak Mahindra", "Kotak", "KOTAKBANK"],
+    "MARUTI.NS": ["Maruti Suzuki", "Maruti", "MSIL"],
+    "SUNPHARMA.NS": ["Sun Pharma", "Sun Pharmaceutical", "SUNPHARMA"],
+    "HCLTECH.NS": ["HCL Tech", "HCL Technologies", "HCLTECH", "HCL"],
+    "TITAN.NS": ["Titan", "Titan Company", "Tanishq"],
+    "NTPC.NS": ["NTPC", "NTPC Limited", "NTPC Green"],
+    "M&M.NS": [
+      "Mahindra",
+      "M&M",
+      "Mahindra & Mahindra",
+      "Mahindra and Mahindra"
+    ],
+    "WIPRO.NS": ["Wipro", "WIPRO"]
+  }
+}
