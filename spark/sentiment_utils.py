@@ -1,82 +1,55 @@
 from __future__ import annotations
 
-import os
-from typing import Tuple
+import json
+import re
+from functools import lru_cache
+from typing import Optional
 
-from dotenv import load_dotenv
-
-load_dotenv()
-
-POSITIVE_WORDS = {
-    "surge",
-    "surges",
-    "gain",
-    "gains",
-    "bullish",
-    "rally",
-    "rallies",
-    "profit",
-    "profits",
-    "growth",
-    "beat",
-    "beats",
-    "up",
-    "high",
-    "strong",
-}
-
-NEGATIVE_WORDS = {
-    "drop",
-    "drops",
-    "fall",
-    "falls",
-    "bearish",
-    "loss",
-    "losses",
-    "slump",
-    "crash",
-    "down",
-    "low",
-    "weak",
-    "miss",
-    "misses",
-    "risk",
-}
+from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
 
 
-def get_sentiment_mode() -> str:
-    """Read sentiment scoring mode from .env (defaults to keyword)."""
-    return os.getenv("SENTIMENT_MODE", "keyword").strip().lower()
+@lru_cache(maxsize=1)
+def _analyzer() -> SentimentIntensityAnalyzer:
+    return SentimentIntensityAnalyzer()
 
 
-def score_headline(text: str | None) -> Tuple[float, str]:
-    """Return (score, label) where score is in [-1.0, 1.0] and label is positive/negative/neutral."""
-    _ = get_sentiment_mode()
+def sentiment_label(score: float) -> str:
+    if score >= 0.05:
+        return "POSITIVE"
+    if score <= -0.05:
+        return "NEGATIVE"
+    return "NEUTRAL"
+
+
+def score_headline(text: Optional[str]) -> float:
+    """Return the VADER compound score in [-1.0, 1.0]."""
     if not text:
-        return 0.0, "neutral"
+        return 0.0
+    return float(_analyzer().polarity_scores(text)["compound"])
 
-    tokens = [
-        token.strip(".,!?;:\"'()[]{}@#$%^&*-_=+/\\|<>").lower()
-        for token in text.split()
+
+def load_alias_patterns(aliases_path: str) -> tuple[list[tuple[str, str]], str]:
+    """Return (alias, ticker) pairs sorted longest alias first, plus the default ticker."""
+    with open(aliases_path, encoding="utf-8") as f:
+        data = json.load(f)
+    pairs = [
+        (alias, ticker)
+        for ticker, aliases in data["aliases"].items()
+        for alias in aliases
     ]
-    tokens = [t for t in tokens if t]
+    pairs.sort(key=lambda pair: len(pair[0]), reverse=True)
+    return pairs, data.get("default_ticker", "MARKET_GENERAL")
 
-    if not tokens:
-        return 0.0, "neutral"
 
-    pos_count = sum(1 for t in tokens if t in POSITIVE_WORDS)
-    neg_count = sum(1 for t in tokens if t in NEGATIVE_WORDS)
-    total = pos_count + neg_count
+@lru_cache(maxsize=4096)
+def _alias_regex(alias: str) -> re.Pattern:
+    return re.compile(r"(?<![A-Za-z0-9])" + re.escape(alias) + r"(?![A-Za-z0-9])", re.IGNORECASE)
 
-    if total == 0:
-        return 0.0, "neutral"
 
-    score = round((pos_count - neg_count) / total, 4)
-    if score > 0.15:
-        label = "positive"
-    elif score < -0.15:
-        label = "negative"
-    else:
-        label = "neutral"
-
-    return score, label
+def match_ticker(headline: Optional[str], pairs: list[tuple[str, str]], default_ticker: str) -> str:
+    if not headline:
+        return default_ticker
+    for alias, ticker in pairs:
+        if _alias_regex(alias).search(headline):
+            return ticker
+    return default_ticker

@@ -138,6 +138,32 @@ services:
     networks:
       - stocxview-net
 
+  spark:
+    build:
+      context: ./spark
+    image: stocxview-spark:3.5.4
+    container_name: stocxview-spark
+    profiles: ["stream"]
+    restart: unless-stopped
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      KAFKA_STARTING_OFFSETS: earliest
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      ALIASES_PATH: /opt/stocxview/contracts/aliases.json
+    volumes:
+      - ./contracts:/opt/stocxview/contracts:ro
+    ports:
+      - "4040:4040"
+    networks:
+      - stocxview-net
+
 networks:
   stocxview-net:
     name: stocxview-net

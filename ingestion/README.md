@@ -4,12 +4,12 @@ The ingestion service publishes the locked Kafka JSON contracts.
 
 ## Setup
 
-Python 3.11 is required.
+Python 3.11 or 3.12 is supported (kafka-python 2.3.3).
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
-pip install -r ingestion\requirement.txt
+pip install -r ingestion\requirements.txt
 ```
 
 Start the core stack before running producers:
@@ -18,11 +18,7 @@ Start the core stack before running producers:
 docker compose --profile core up -d
 ```
 
-Host processes should use `localhost:29092` as the Kafka bootstrap address:
-
-```powershell
-$env:KAFKA_BOOTSTRAP_SERVERS="localhost:29092"
-```
+Host processes connect to `localhost:${KAFKA_HOST_PORT}` automatically; inside Docker the producers use `KAFKA_BOOTSTRAP_SERVERS` (`kafka:9092`). Set `KAFKA_HOST_BOOTSTRAP` to override the host address.
 
 ## Live mode
 
