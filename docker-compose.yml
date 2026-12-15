@@ -164,6 +164,39 @@ services:
     networks:
       - stocxview-net
 
+  airflow:
+    build:
+      context: ./storage/airflow
+    image: stocxview-airflow:2.10.2
+    container_name: stocxview-airflow
+    profiles: ["batch"]
+    restart: unless-stopped
+    command: standalone
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DEFAULT_TIMEZONE: utc
+      AIRFLOW__WEBSERVER__DEFAULT_UI_TIMEZONE: UTC
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    volumes:
+      - ./storage/airflow/dags:/opt/airflow/dags:ro
+      - airflow_data:/opt/airflow
+    ports:
+      - "${AIRFLOW_PORT:-8085}:8080"
+    networks:
+      - stocxview-net
+
 networks:
   stocxview-net:
     name: stocxview-net
@@ -173,3 +206,4 @@ volumes:
   postgres_data:
   minio_data:
   kafka_data:
+  airflow_data:
