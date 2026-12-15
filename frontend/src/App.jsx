@@ -1,102 +1,67 @@
-import { useCallback, useEffect, useState } from 'react';
-import EodSummaryTable from './components/EodSummaryTable';
-import Header from './components/Header';
-import NewsFeed from './components/NewsFeed';
-import PriceSentimentChart from './components/PriceSentimentChart';
-import StockTable from './components/StockTable';
-import {
-  fetchEodSummary,
-  fetchHealth,
-  fetchNews,
-  fetchStockHistory,
-  fetchStocks,
-} from './services/api';
+import ErrorBoundary from './components/ErrorBoundary';
+import Link from './components/Link';
+import NavBar, { OfflineBanner } from './components/NavBar';
+import CompaniesPage from './pages/CompaniesPage';
+import CompanyPage from './pages/CompanyPage';
+import HomePage from './pages/HomePage';
+import NewsPage from './pages/NewsPage';
+import RecapPage from './pages/RecapPage';
+import { useLocation, usePageTitle } from './router';
 
-const POLL_INTERVAL_MS = 10_000;
+function NotFoundPage() {
+  usePageTitle('Page not found');
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+      <h1 className="text-3xl font-semibold tracking-tight">This page doesn't exist</h1>
+      <p className="mt-2 text-ink-soft">The link may be mistyped or out of date.</p>
+      <Link to="/" className="mt-6 inline-block rounded-lg bg-ink px-5 py-3 font-medium text-chalk">
+        Go to the home page
+      </Link>
+    </div>
+  );
+}
+
+function decode(segment) {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment;
+  }
+}
+
+function pageFor(path) {
+  const clean = path.replace(/\/+$/, '') || '/';
+  if (clean === '/') return <HomePage />;
+  if (clean === '/companies') return <CompaniesPage />;
+  if (clean === '/news') return <NewsPage />;
+  if (clean === '/recap') return <RecapPage />;
+  const match = clean.match(/^\/companies\/([^/]+)$/);
+  if (match) {
+    const ticker = decode(match[1]);
+    return <CompanyPage key={ticker} ticker={ticker} />;
+  }
+  return <NotFoundPage />;
+}
 
 export default function App() {
-  const [stocks, setStocks] = useState([]);
-  const [selectedTicker, setSelectedTicker] = useState('RELIANCE.NS');
-  const [history, setHistory] = useState({ ticker: 'RELIANCE.NS', prices: [], rollups: [] });
-  const [news, setNews] = useState([]);
-  const [eodRows, setEodRows] = useState([]);
-  const [showAllNews, setShowAllNews] = useState(false);
-  const [autoRefresh, setAutoRefresh] = useState(true);
-  const [isMock, setIsMock] = useState(true);
-  const [lastUpdatedUtc, setLastUpdatedUtc] = useState('');
-  const [loading, setLoading] = useState(true);
-
-  const loadDashboard = useCallback(async () => {
-    setLoading(true);
-    const [healthRes, stocksRes, historyRes, newsRes, eodRes] = await Promise.all([
-      fetchHealth(),
-      fetchStocks(),
-      fetchStockHistory(selectedTicker, 60),
-      fetchNews(showAllNews ? '' : selectedTicker, 20),
-      fetchEodSummary(),
-    ]);
-
-    setStocks(Array.isArray(stocksRes.data) ? stocksRes.data : []);
-    setHistory(historyRes.data || { ticker: selectedTicker, prices: [], rollups: [] });
-    setNews(Array.isArray(newsRes.data) ? newsRes.data : []);
-    setEodRows(Array.isArray(eodRes.data) ? eodRes.data : []);
-    setIsMock(healthRes.isMock || stocksRes.isMock);
-    setLastUpdatedUtc(stocksRes.fetchedAtUtc);
-    setLoading(false);
-  }, [selectedTicker, showAllNews]);
-
-  useEffect(() => {
-    loadDashboard();
-  }, [loadDashboard]);
-
-  useEffect(() => {
-    if (!autoRefresh) return undefined;
-    const timer = setInterval(loadDashboard, POLL_INTERVAL_MS);
-    return () => clearInterval(timer);
-  }, [autoRefresh, loadDashboard]);
-
+  const { path } = useLocation();
   return (
-    <div className="min-h-screen bg-slate-950 p-4 text-slate-100 md:p-6">
-      <div className="mx-auto max-w-7xl space-y-4">
-        <Header
-          isMock={isMock}
-          lastUpdatedUtc={lastUpdatedUtc}
-          loading={loading}
-          autoRefresh={autoRefresh}
-          onToggleAutoRefresh={() => setAutoRefresh((prev) => !prev)}
-          onRefresh={loadDashboard}
-        />
-
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <StockTable
-              stocks={stocks}
-              selectedTicker={selectedTicker}
-              onSelectTicker={setSelectedTicker}
-            />
-          </div>
-
-          <div className="space-y-4 lg:col-span-7">
-            <PriceSentimentChart
-              ticker={selectedTicker}
-              history={history}
-              loading={loading}
-            />
-            <NewsFeed
-              news={news}
-              selectedTicker={selectedTicker}
-              showAll={showAllNews}
-              onToggleShowAll={() => setShowAllNews((prev) => !prev)}
-            />
-          </div>
-        </div>
-
-        <EodSummaryTable
-          rows={eodRows}
-          selectedTicker={selectedTicker}
-          onSelectTicker={setSelectedTicker}
-        />
-      </div>
+    <div className="flex min-h-screen flex-col">
+      <a href="#main" className="sr-only rounded-lg bg-saffron px-4 py-2 font-medium text-ink focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-10">
+        Skip to content
+      </a>
+      <NavBar />
+      <OfflineBanner />
+      <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
+        <ErrorBoundary key={path} name="This page">
+          {pageFor(path)}
+        </ErrorBoundary>
+      </main>
+      <footer className="border-t border-line">
+        <p className="mx-auto max-w-6xl px-4 py-6 text-xs text-ink-faint sm:px-6">
+          All times are in Indian Standard Time. Data refreshes every 10 seconds. News mood is an automated estimate, not advice to buy or sell.
+        </p>
+      </footer>
     </div>
   );
 }
