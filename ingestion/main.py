@@ -54,9 +54,6 @@ def run_live_mode(env: dict[str, str]) -> int:
 
 def main() -> None:
     env = os.environ.copy()
-    env.setdefault(
-        "KAFKA_BOOTSTRAP_SERVERS", env.get("KAFKA_HOST_BOOTSTRAP", "localhost:29092")
-    )
     mode = env.get("MODE", "REPLAY").strip().upper()
 
     if mode == "REPLAY":
