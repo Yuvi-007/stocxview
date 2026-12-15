@@ -1,5 +1,7 @@
+import json
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
+from pathlib import Path
 from typing import Any, Literal, Optional
 
 from fastapi import FastAPI, HTTPException, Query
@@ -8,18 +10,16 @@ from psycopg2 import Error as PsycopgError
 
 from db import get_db_connection, get_mode
 
-app = FastAPI(title="StocXView Backend API", version="0.1.0")
+ALIASES_FILE = Path(__file__).resolve().parent.parent / "contracts" / "aliases.json"
+NIFTY20 = json.loads(ALIASES_FILE.read_text(encoding="utf-8"))["tickers"]
 
-ALLOWED_ORIGINS = [
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
-]
+app = FastAPI(title="StocXView Backend API", version="1.0.0")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=ALLOWED_ORIGINS,
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
     allow_credentials=True,
-    allow_methods=["*"],
+    allow_methods=["GET"],
     allow_headers=["*"],
 )
 
@@ -31,27 +31,21 @@ RANGE_DELTAS: dict[str, timedelta] = {
 
 
 def to_utc_iso(value: Any) -> Optional[str]:
-    """Convert a datetime/date/string value to strict UTC ISO-8601 string."""
     if value is None:
         return None
     if isinstance(value, datetime):
-        dt = value if value.tzinfo is not None else value.replace(tzinfo=timezone.utc)
-        dt_utc = dt.astimezone(timezone.utc)
-        return dt_utc.isoformat().replace("+00:00", "Z")
+        dt = value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
     return str(value)
 
 
-def to_float(value: Any, default: float = 0.0) -> float:
-    """Safely convert Numeric/Decimal/int/float to float."""
+def to_float(value: Any) -> Optional[float]:
     if value is None:
-        return default
-    if isinstance(value, Decimal):
-        return float(value)
-    return float(value)
+        return None
+    return float(value) if isinstance(value, Decimal) else float(value)
 
 
-def score_to_sentiment_label(score: Optional[float]) -> str:
-    """Classify VADER compound sentiment score using standard thresholds."""
+def sentiment_label(score: Optional[float]) -> str:
     if score is None:
         return "NEUTRAL"
     if score >= 0.05:
@@ -61,281 +55,183 @@ def score_to_sentiment_label(score: Optional[float]) -> str:
     return "NEUTRAL"
 
 
-@app.get("/api/status")
-def get_status() -> dict[str, Any]:
-    """Return service status, execution mode, and table row counts."""
-    mode = get_mode()
+def query(sql: str, params: tuple = ()) -> list[dict[str, Any]]:
     try:
         with get_db_connection() as conn, conn.cursor() as cur:
-            cur.execute(
-                """
-                SELECT
-                    (SELECT count(*) FROM stock_prices) AS stock_prices_count,
-                    (SELECT count(*) FROM news_events) AS news_events_count,
-                    (SELECT count(*) FROM sentiment_rollups) AS sentiment_rollups_count,
-                    (SELECT count(*) FROM daily_summaries) AS daily_summaries_count
-                """
-            )
-            counts = dict(cur.fetchone() or {})
+            cur.execute(sql, params)
+            return [dict(row) for row in cur.fetchall()]
     except PsycopgError as exc:
-        raise HTTPException(status_code=503, detail=f"Database unavailable: {exc}") from exc
+        raise HTTPException(status_code=503, detail=f"Database unavailable: {exc.pgerror or exc}") from exc
 
+
+@app.get("/api/status")
+def get_status() -> dict[str, Any]:
+    row = query(
+        """
+        SELECT
+            (SELECT count(*) FROM stock_prices) AS stock_prices,
+            (SELECT count(*) FROM news_events) AS news_events,
+            (SELECT count(*) FROM sentiment_rollups) AS sentiment_rollups,
+            (SELECT count(*) FROM daily_summaries) AS daily_summaries,
+            (SELECT count(DISTINCT ticker) FROM stock_prices WHERE ticker = ANY(%s)) AS active_tickers,
+            (SELECT count(*) FROM news_events WHERE published_at >= date_trunc('day', now())) AS news_count_today,
+            GREATEST(
+                (SELECT max(timestamp) FROM stock_prices),
+                (SELECT max(published_at) FROM news_events)
+            ) AS last_updated_at
+        """,
+        (NIFTY20,),
+    )[0]
     return {
-        "status": "ok",
-        "mode": mode,
-        "database": "connected",
-        "timezone": "UTC",
-        "timestamp": to_utc_iso(datetime.now(timezone.utc)),
+        "mode": get_mode(),
+        "status": "healthy",
+        "active_tickers": int(row["active_tickers"]),
+        "news_count_today": int(row["news_count_today"]),
+        "last_updated_at": to_utc_iso(row["last_updated_at"]),
         "counts": {
-            "stock_prices": int(counts.get("stock_prices_count", 0)),
-            "news_events": int(counts.get("news_events_count", 0)),
-            "sentiment_rollups": int(counts.get("sentiment_rollups_count", 0)),
-            "daily_summaries": int(counts.get("daily_summaries_count", 0)),
+            "stock_prices": int(row["stock_prices"]),
+            "news_events": int(row["news_events"]),
+            "sentiment_rollups": int(row["sentiment_rollups"]),
+            "daily_summaries": int(row["daily_summaries"]),
         },
     }
 
 
 @app.get("/api/tickers")
-def get_tickers() -> dict[str, Any]:
-    """Return latest price, change_pct, and VADER sentiment per ticker."""
-    try:
-        with get_db_connection() as conn, conn.cursor() as cur:
-            cur.execute(
-                """
-                WITH ordered_prices AS (
-                    SELECT
-                        ticker,
-                        price,
-                        volume,
-                        timestamp,
-                        ROW_NUMBER() OVER (PARTITION BY ticker ORDER BY timestamp DESC, id DESC) AS rn_desc,
-                        ROW_NUMBER() OVER (PARTITION BY ticker ORDER BY timestamp ASC, id ASC) AS rn_asc,
-                        COUNT(*) OVER (PARTITION BY ticker) AS tick_count
-                    FROM stock_prices
-                ),
-                latest_prices AS (
-                    SELECT
-                        d.ticker,
-                        d.price AS latest_price,
-                        d.volume AS latest_volume,
-                        d.timestamp AS latest_timestamp,
-                        d.tick_count,
-                        a.price AS earliest_price
-                    FROM ordered_prices d
-                    JOIN ordered_prices a
-                      ON d.ticker = a.ticker
-                     AND a.rn_asc = 1
-                    WHERE d.rn_desc = 1
-                ),
-                latest_sentiment AS (
-                    SELECT DISTINCT ON (ticker)
-                        ticker,
-                        avg_sentiment,
-                        article_count,
-                        window_end
-                    FROM sentiment_rollups
-                    ORDER BY ticker, window_end DESC, window_start DESC
-                )
-                SELECT
-                    lp.ticker,
-                    lp.latest_price,
-                    lp.latest_volume,
-                    lp.latest_timestamp,
-                    lp.tick_count,
-                    lp.earliest_price,
-                    ls.avg_sentiment,
-                    ls.article_count,
-                    ls.window_end AS sentiment_window_end
-                FROM latest_prices lp
-                LEFT JOIN latest_sentiment ls
-                  ON lp.ticker = ls.ticker
-                ORDER BY lp.ticker ASC
-                """
-            )
-            rows = cur.fetchall()
-    except PsycopgError as exc:
-        raise HTTPException(status_code=500, detail=f"Failed to load tickers: {exc}") from exc
-
-    tickers_out: list[dict[str, Any]] = []
-    for row in rows:
-        tick_count = int(row["tick_count"] or 0)
-        latest_price = to_float(row["latest_price"])
-        earliest_price = to_float(row["earliest_price"])
-
-        if tick_count <= 1 or earliest_price == 0.0:
-            change_pct = 0.0
-        else:
-            change_pct = round(((latest_price - earliest_price) / earliest_price) * 100.0, 4)
-
-        sentiment_score = (
-            to_float(row["avg_sentiment"]) if row["avg_sentiment"] is not None else None
+def get_tickers() -> list[dict[str, Any]]:
+    rows = query(
+        """
+        WITH latest AS (
+            SELECT DISTINCT ON (ticker) ticker, price, volume, timestamp
+            FROM stock_prices
+            WHERE ticker = ANY(%s)
+            ORDER BY ticker, timestamp DESC
+        ),
+        day_ticks AS (
+            SELECT DISTINCT ON (p.ticker)
+                p.ticker,
+                p.price AS open_price,
+                count(*) OVER (PARTITION BY p.ticker) AS tick_count
+            FROM stock_prices p
+            JOIN latest l ON l.ticker = p.ticker AND p.timestamp >= date_trunc('day', l.timestamp)
+            ORDER BY p.ticker, p.timestamp ASC
+        ),
+        sentiment AS (
+            SELECT DISTINCT ON (ticker) ticker, avg_sentiment, article_count
+            FROM sentiment_rollups
+            ORDER BY ticker, window_end DESC
         )
-        sentiment_label = score_to_sentiment_label(sentiment_score)
+        SELECT l.ticker, l.price, l.volume, l.timestamp, d.open_price, d.tick_count,
+               s.avg_sentiment, s.article_count
+        FROM latest l
+        JOIN day_ticks d ON d.ticker = l.ticker
+        LEFT JOIN sentiment s ON s.ticker = l.ticker
+        ORDER BY l.ticker
+        """,
+        (NIFTY20,),
+    )
 
-        tickers_out.append(
+    result = []
+    for r in rows:
+        price = to_float(r["price"])
+        open_price = to_float(r["open_price"])
+        tick_count = int(r["tick_count"])
+        change_pct = 0.0
+        if tick_count > 1 and open_price:
+            change_pct = round((price - open_price) / open_price * 100.0, 4)
+        avg_sentiment = to_float(r["avg_sentiment"])
+        result.append(
             {
-                "ticker": row["ticker"],
-                "price": latest_price,
-                "volume": int(row["latest_volume"] or 0),
+                "ticker": r["ticker"],
+                "price": price,
                 "change_pct": change_pct,
+                "volume": int(r["volume"]),
+                "avg_sentiment": avg_sentiment,
+                "sentiment_label": sentiment_label(avg_sentiment),
+                "article_count": int(r["article_count"] or 0),
+                "updated_at": to_utc_iso(r["timestamp"]),
                 "tick_count": tick_count,
-                "sentiment_score": sentiment_score,
-                "sentiment_label": sentiment_label,
-                "article_count": int(row["article_count"] or 0),
-                "timestamp": to_utc_iso(row["latest_timestamp"]),
-                "sentiment_updated_at": to_utc_iso(row["sentiment_window_end"]),
             }
         )
-
-    return {
-        "mode": get_mode(),
-        "count": len(tickers_out),
-        "tickers": tickers_out,
-    }
+    return result
 
 
 @app.get("/api/company/{ticker}/chart")
 def get_company_chart(
     ticker: str,
-    range: Literal["1H", "3H", "1D"] = Query(default="1H"),
+    range: Literal["1H", "3H", "1D"] = Query(default="1D"),
 ) -> dict[str, Any]:
-    """Return chart points for a ticker over 1H, 3H, or 1D in UTC ISO-8601."""
-    normalized_ticker = ticker.strip().upper()
+    symbol = ticker.strip().upper()
+    if symbol not in NIFTY20:
+        raise HTTPException(status_code=404, detail=f"Unknown ticker {symbol}")
+
     delta = RANGE_DELTAS[range]
-    now_utc = datetime.now(timezone.utc)
-    live_cutoff = now_utc - delta
+    latest = query("SELECT max(timestamp) AS ts FROM stock_prices WHERE ticker = %s", (symbol,))[0]["ts"]
+    now = datetime.now(timezone.utc)
+    end = now if latest is None or latest >= now - delta else latest
+    start = end - delta
 
-    try:
-        with get_db_connection() as conn, conn.cursor() as cur:
-            cur.execute(
-                """
-                SELECT price, volume, timestamp
-                FROM stock_prices
-                WHERE UPPER(ticker) = %s
-                  AND timestamp >= %s
-                ORDER BY timestamp ASC, id ASC
-                """,
-                (normalized_ticker, live_cutoff),
-            )
-            rows = cur.fetchall()
-            anchor_mode = "live_utc"
-
-            if not rows:
-                cur.execute(
-                    """
-                    SELECT MAX(timestamp) AS max_ts
-                    FROM stock_prices
-                    WHERE UPPER(ticker) = %s
-                    """,
-                    (normalized_ticker,),
-                )
-                max_row = cur.fetchone()
-                max_ts = max_row["max_ts"] if max_row else None
-
-                if max_ts is None:
-                    raise HTTPException(
-                        status_code=404,
-                        detail=f"No price data found for ticker {normalized_ticker}",
-                    )
-
-                max_ts_utc = (
-                    max_ts
-                    if max_ts.tzinfo is not None
-                    else max_ts.replace(tzinfo=timezone.utc)
-                ).astimezone(timezone.utc)
-                seeded_cutoff = max_ts_utc - delta
-                anchor_mode = "latest_data_anchor"
-
-                cur.execute(
-                    """
-                    SELECT price, volume, timestamp
-                    FROM stock_prices
-                    WHERE UPPER(ticker) = %s
-                      AND timestamp >= %s
-                    ORDER BY timestamp ASC, id ASC
-                    """,
-                    (normalized_ticker, seeded_cutoff),
-                )
-                rows = cur.fetchall()
-    except HTTPException:
-        raise
-    except PsycopgError as exc:
-        raise HTTPException(
-            status_code=500, detail=f"Failed to load chart for {normalized_ticker}: {exc}"
-        ) from exc
-
-    points = [
-        {
-            "timestamp": to_utc_iso(r["timestamp"]),
-            "price": to_float(r["price"]),
-            "volume": int(r["volume"] or 0),
-        }
-        for r in rows
-    ]
-
+    prices = query(
+        """
+        SELECT timestamp, price, volume FROM stock_prices
+        WHERE ticker = %s AND timestamp >= %s AND timestamp <= %s
+        ORDER BY timestamp
+        """,
+        (symbol, start, end),
+    )
+    sentiment = query(
+        """
+        SELECT window_start, avg_sentiment, article_count FROM sentiment_rollups
+        WHERE ticker = %s AND window_end >= %s AND window_start <= %s
+        ORDER BY window_start
+        """,
+        (symbol, start, end),
+    )
     return {
-        "ticker": normalized_ticker,
-        "range": range,
-        "anchor_mode": anchor_mode,
-        "count": len(points),
-        "points": points,
+        "ticker": symbol,
+        "prices": [
+            {"ts": to_utc_iso(p["timestamp"]), "price": to_float(p["price"]), "volume": int(p["volume"])}
+            for p in prices
+        ],
+        "sentiment": [
+            {
+                "window_start": to_utc_iso(s["window_start"]),
+                "avg_sentiment": to_float(s["avg_sentiment"]),
+                "article_count": int(s["article_count"]),
+            }
+            for s in sentiment
+        ],
     }
 
 
 @app.get("/api/news/feed")
 def get_news_feed(
-    ticker: Optional[str] = Query(default=""),
-    sentiment: Optional[str] = Query(default=""),
+    ticker: str = Query(default=""),
+    sentiment: str = Query(default=""),
     limit: int = Query(default=50, ge=1, le=200),
-) -> dict[str, Any]:
-    """Return news events ordered by published_at DESC."""
-    normalized_ticker = (ticker or "").strip().upper()
-    normalized_sentiment = (sentiment or "").strip().upper()
-
-    clauses: list[str] = []
+) -> list[dict[str, Any]]:
+    clauses = []
     params: list[Any] = []
-
-    if normalized_ticker:
-        clauses.append("UPPER(ticker) = %s")
-        params.append(normalized_ticker)
-    else:
-        clauses.append("(ticker IS NULL OR ticker <> '')")
-
-    if normalized_sentiment:
-        clauses.append("UPPER(sentiment_label) = %s")
-        params.append(normalized_sentiment)
-
+    if ticker.strip():
+        clauses.append("ticker = %s")
+        params.append(ticker.strip().upper())
+    if sentiment.strip():
+        clauses.append("sentiment_label = %s")
+        params.append(sentiment.strip().upper())
     where_sql = f"WHERE {' AND '.join(clauses)}" if clauses else ""
     params.append(limit)
 
-    try:
-        with get_db_connection() as conn, conn.cursor() as cur:
-            cur.execute(
-                f"""
-                SELECT
-                    url_hash,
-                    COALESCE(NULLIF(ticker, ''), 'MARKET_GENERAL') AS ticker,
-                    headline,
-                    source,
-                    url,
-                    sentiment_score,
-                    COALESCE(
-                        NULLIF(UPPER(sentiment_label), ''),
-                        'NEUTRAL'
-                    ) AS sentiment_label,
-                    published_at
-                FROM news_events
-                {where_sql}
-                ORDER BY published_at DESC
-                LIMIT %s
-                """,
-                tuple(params),
-            )
-            rows = cur.fetchall()
-    except PsycopgError as exc:
-        raise HTTPException(status_code=500, detail=f"Failed to load news feed: {exc}") from exc
-
-    articles = [
+    rows = query(
+        f"""
+        SELECT url_hash, ticker, headline, source, url, sentiment_score, sentiment_label, published_at
+        FROM news_events
+        {where_sql}
+        ORDER BY published_at DESC
+        LIMIT %s
+        """,
+        tuple(params),
+    )
+    return [
         {
             "url_hash": r["url_hash"],
             "ticker": r["ticker"],
@@ -343,79 +239,44 @@ def get_news_feed(
             "source": r["source"],
             "url": r["url"],
             "sentiment_score": to_float(r["sentiment_score"]),
-            "sentiment_label": score_to_sentiment_label(
-                to_float(r["sentiment_score"]) if r["sentiment_score"] is not None else None
-            )
-            if not r["sentiment_label"]
-            else str(r["sentiment_label"]).upper(),
+            "sentiment_label": r["sentiment_label"],
             "published_at": to_utc_iso(r["published_at"]),
         }
         for r in rows
     ]
 
-    return {
-        "ticker_filter": normalized_ticker or "ALL_INCLUDING_MARKET_GENERAL",
-        "sentiment_filter": normalized_sentiment or "ALL",
-        "count": len(articles),
-        "articles": articles,
-    }
-
 
 @app.get("/api/summaries/daily")
 def get_daily_summaries(
-    ticker: Optional[str] = Query(default=""),
-    limit: int = Query(default=50, ge=1, le=200),
-) -> dict[str, Any]:
-    """Return daily summary records ordered by summary_date DESC."""
-    normalized_ticker = (ticker or "").strip().upper()
+    ticker: str = Query(default=""),
+    limit: int = Query(default=100, ge=1, le=500),
+) -> list[dict[str, Any]]:
     params: list[Any] = []
     where_sql = ""
-
-    if normalized_ticker:
-        where_sql = "WHERE UPPER(ticker) = %s"
-        params.append(normalized_ticker)
-
+    if ticker.strip():
+        where_sql = "WHERE ticker = %s"
+        params.append(ticker.strip().upper())
     params.append(limit)
 
-    try:
-        with get_db_connection() as conn, conn.cursor() as cur:
-            cur.execute(
-                f"""
-                SELECT
-                    ticker,
-                    summary_date,
-                    open_price,
-                    close_price,
-                    price_change_pct,
-                    avg_sentiment,
-                    article_count
-                FROM daily_summaries
-                {where_sql}
-                ORDER BY summary_date DESC, ticker ASC
-                LIMIT %s
-                """,
-                tuple(params),
-            )
-            rows = cur.fetchall()
-    except PsycopgError as exc:
-        raise HTTPException(
-            status_code=500, detail=f"Failed to load daily summaries: {exc}"
-        ) from exc
-
-    summaries = [
+    rows = query(
+        f"""
+        SELECT ticker, summary_date, open_price, close_price, price_change_pct, avg_sentiment, article_count
+        FROM daily_summaries
+        {where_sql}
+        ORDER BY summary_date DESC, ticker
+        LIMIT %s
+        """,
+        tuple(params),
+    )
+    return [
         {
             "ticker": r["ticker"],
-            "summary_date": str(r["summary_date"]),
-            "open_price": to_float(r["open_price"]),
-            "close_price": to_float(r["close_price"]),
+            "summary_date": r["summary_date"].isoformat(),
             "price_change_pct": to_float(r["price_change_pct"]),
             "avg_sentiment": to_float(r["avg_sentiment"]),
             "article_count": int(r["article_count"] or 0),
+            "open_price": to_float(r["open_price"]),
+            "close_price": to_float(r["close_price"]),
         }
         for r in rows
     ]
-
-    return {
-        "count": len(summaries),
-        "summaries": summaries,
-    }
