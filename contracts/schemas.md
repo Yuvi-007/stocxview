@@ -1,4 +1,4 @@
-# StocXView — Frozen Data & API Contracts (v1.2)
+# StocXView — Frozen Data & API Contracts (v1.3)
 
 > **Rule #0:** Tech Lead owns `contracts/`. Read-only for all other roles. All timestamps in Kafka, Spark, MinIO, PostgreSQL, and FastAPI MUST be **UTC ISO-8601** (e.g., `2026-12-04T04:45:00Z`). Convert to **IST (`Asia/Kolkata`)** strictly in React.
 
@@ -71,3 +71,14 @@ CORS allows `http://localhost:5173` and `http://127.0.0.1:5173`. All timestamps 
    - When `ticker` is empty, include both Nifty 20 and `MARKET_GENERAL` headlines.
 5. `GET /api/summaries/daily`
    `[{ "ticker", "summary_date", "price_change_pct", "avg_sentiment", "article_count" }]`
+
+## 5. Additive UI Fields (v1.3)
+
+The backend returns these extra fields alongside the frozen shapes above. They are additive only: every field listed in Section 4 keeps its name, type, and meaning, so older clients can ignore them.
+
+| Endpoint | Extra field | Type | Meaning |
+| --- | --- | --- | --- |
+| `GET /api/status` | `counts` | object | Row totals: `{ "stock_prices", "news_events", "sentiment_rollups", "daily_summaries" }` (integers) |
+| `GET /api/tickers` | `tick_count` | integer | Price ticks stored for the ticker on the UTC day of its latest tick (`change_pct` is `0.0` when this is `1`) |
+| `GET /api/summaries/daily` | `open_price` | number or null | First price of the UTC day, `NUMERIC(12,2)` |
+| `GET /api/summaries/daily` | `close_price` | number or null | Last price of the UTC day, `NUMERIC(12,2)` |

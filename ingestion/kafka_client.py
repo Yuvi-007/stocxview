@@ -1,17 +1,19 @@
 import hashlib
 import json
 import os
+import warnings
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, MarkupResemblesLocatorWarning
 from dotenv import load_dotenv
 from kafka import KafkaProducer
 
 BASE_DIR = Path(__file__).resolve().parent
 REPO_ROOT = BASE_DIR.parent
 load_dotenv(REPO_ROOT / ".env")
+warnings.filterwarnings("ignore", category=MarkupResemblesLocatorWarning)
 
 PRICES_TOPIC = os.getenv("KAFKA_PRICES_TOPIC", "stock-prices")
 NEWS_TOPIC = os.getenv("KAFKA_NEWS_TOPIC", "market-news")
