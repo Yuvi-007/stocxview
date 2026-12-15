@@ -22,6 +22,7 @@ DEFAULT_RSS_FEEDS = [
     "https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms",
     "https://www.moneycontrol.com/rss/marketreports.xml",
     "https://www.livemint.com/rss/markets",
+    "https://news.google.com/rss/search?q=Nifty+OR+Sensex&hl=en-IN&gl=IN&ceid=IN:en",
 ]
 
 
@@ -75,7 +76,8 @@ def run_news_producer() -> None:
                         dlq_sent += 1
                         continue
 
-                    message = news_message(url, title, source_name, published_at)
+                    publisher = strip_html(str(entry.get("source", {}).get("title", "")))
+                    message = news_message(url, title, publisher or source_name, published_at)
                     if message["url_hash"] in seen_hashes:
                         continue
                     seen_hashes.add(message["url_hash"])
