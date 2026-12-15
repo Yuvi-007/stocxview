@@ -97,7 +97,7 @@ def _to_utc_datetime(val):
 def compute_daily_summaries(table: pa.Table, target_date_utc=None) -> list[dict]:
     """
     Compute open_price, close_price, price_change_pct, avg_sentiment, and article_count
-    per symbol for target_date_utc (defaults to today's UTC date).
+    per ticker for target_date_utc (defaults to today's UTC date).
     """
     if table.num_rows == 0:
         return []
@@ -109,19 +109,24 @@ def compute_daily_summaries(table: pa.Table, target_date_utc=None) -> list[dict]
     grouped: dict[str, list[dict]] = {}
 
     for r in rows:
-        symbol = r.get("symbol")
-        if not symbol:
+        ticker = r.get("ticker") or r.get("symbol")
+        if not ticker:
             continue
 
-        ts_raw = r.get("event_time") or r.get("timestamp") or r.get("ts")
+        ts_raw = (
+            r.get("timestamp")
+            or r.get("published_at")
+            or r.get("event_time")
+            or r.get("ts")
+        )
         dt_utc = _to_utc_datetime(ts_raw)
         if dt_utc is not None and dt_utc.date() != target_date_utc:
             continue
 
-        grouped.setdefault(str(symbol), []).append((dt_utc, r))
+        grouped.setdefault(str(ticker), []).append((dt_utc, r))
 
     summaries: list[dict] = []
-    for symbol, items in grouped.items():
+    for ticker, items in grouped.items():
         # Sort chronologically in UTC so first = open, last = close
         items.sort(key=lambda pair: pair[0] or datetime.min.replace(tzinfo=timezone.utc))
 
@@ -133,8 +138,8 @@ def compute_daily_summaries(table: pa.Table, target_date_utc=None) -> list[dict]
         if not prices:
             continue
 
-        open_price = round(prices[0], 4)
-        close_price = round(prices[-1], 4)
+        open_price = round(prices[0], 2)
+        close_price = round(prices[-1], 2)
         if open_price != 0:
             price_change_pct = round(((close_price - open_price) / open_price) * 100.0, 4)
         else:
@@ -148,13 +153,13 @@ def compute_daily_summaries(table: pa.Table, target_date_utc=None) -> list[dict]
         avg_sentiment = round(sum(sentiments) / len(sentiments), 6) if sentiments else 0.0
 
         article_count = sum(
-            int(item.get("article_count") or 0)
+            int(item.get("article_count") or (1 if item.get("headline") else 0))
             for _, item in items
         )
 
         summaries.append(
             {
-                "symbol": symbol,
+                "ticker": ticker,
                 "summary_date": target_date_utc,
                 "open_price": open_price,
                 "close_price": close_price,
@@ -174,33 +179,30 @@ def upsert_daily_summaries(summaries: list[dict]) -> int:
 
     sql = """
     INSERT INTO daily_summaries (
-        symbol,
+        ticker,
         summary_date,
         open_price,
         close_price,
         price_change_pct,
         avg_sentiment,
-        article_count,
-        updated_at
+        article_count
     )
     VALUES (
-        %(symbol)s,
+        %(ticker)s,
         %(summary_date)s,
         %(open_price)s,
         %(close_price)s,
         %(price_change_pct)s,
         %(avg_sentiment)s,
-        %(article_count)s,
-        (NOW() AT TIME ZONE 'UTC')
+        %(article_count)s
     )
-    ON CONFLICT (symbol, summary_date)
+    ON CONFLICT (ticker, summary_date)
     DO UPDATE SET
         open_price = EXCLUDED.open_price,
         close_price = EXCLUDED.close_price,
         price_change_pct = EXCLUDED.price_change_pct,
         avg_sentiment = EXCLUDED.avg_sentiment,
-        article_count = EXCLUDED.article_count,
-        updated_at = (NOW() AT TIME ZONE 'UTC');
+        article_count = EXCLUDED.article_count;
     """
 
     conn = get_pg_connection()
@@ -219,7 +221,7 @@ def cleanup_old_records(retention_days: int = 14) -> dict[str, int]:
 
     queries = {
         "stock_prices": (
-            "DELETE FROM stock_prices WHERE event_time < %s;",
+            "DELETE FROM stock_prices WHERE timestamp < %s;",
             (cutoff_utc,),
         ),
         "news_events": (
