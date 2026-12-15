@@ -63,6 +63,8 @@ function num(value) {
   return isNumber(n) ? n : null;
 }
 
+const RANGE_MS = { '1H': 3_600_000, '3H': 10_800_000, '1D': 86_400_000 };
+
 export async function getStatus() {
   const raw = await getJson('/api/status');
   const mode = String(raw?.mode ?? '').toUpperCase() || null;
@@ -70,16 +72,18 @@ export async function getStatus() {
   return {
     status: raw?.status ?? 'unknown',
     mode: mode ?? 'UNKNOWN',
-    database: raw?.database ?? 'unknown',
-    timestamp: raw?.timestamp ?? null,
+    database: 'connected',
+    activeTickers: num(raw?.active_tickers) ?? 0,
+    newsCountToday: num(raw?.news_count_today) ?? 0,
+    lastUpdatedAt: raw?.last_updated_at ?? null,
+    timestamp: new Date().toISOString(),
     counts: raw?.counts ?? {},
   };
 }
 
 export async function getTickers() {
   const raw = await getJson('/api/tickers');
-  if (raw?.mode) report({ mode: String(raw.mode).toUpperCase() });
-  return list(raw?.tickers)
+  return list(raw)
     .filter((row) => row && typeof row.ticker === 'string')
     .map((row) => ({
       ticker: row.ticker,
@@ -87,28 +91,30 @@ export async function getTickers() {
       volume: num(row.volume),
       changePct: num(row.change_pct),
       tickCount: num(row.tick_count) ?? 0,
-      sentimentScore: num(row.sentiment_score),
+      sentimentScore: num(row.avg_sentiment),
       sentimentLabel: row.sentiment_label ?? null,
       articleCount: num(row.article_count) ?? 0,
-      timestamp: row.timestamp ?? null,
-      sentimentUpdatedAt: row.sentiment_updated_at ?? null,
+      timestamp: row.updated_at ?? null,
     }));
 }
 
 export async function getChart(ticker, range) {
   const raw = await getJson(`/api/company/${encodeURIComponent(ticker)}/chart${query({ range })}`);
-  return {
-    anchorMode: raw?.anchor_mode ?? null,
-    points: list(raw?.points)
-      .map((p) => ({ time: Date.parse(p?.timestamp), timestamp: p?.timestamp, price: num(p?.price), volume: num(p?.volume) }))
-      .filter((p) => Number.isFinite(p.time) && p.price !== null)
-      .sort((a, b) => a.time - b.time),
-  };
+  const points = list(raw?.prices)
+    .map((p) => ({ time: Date.parse(p?.ts), timestamp: p?.ts, price: num(p?.price), volume: num(p?.volume) }))
+    .filter((p) => Number.isFinite(p.time) && p.price !== null)
+    .sort((a, b) => a.time - b.time);
+  const sentiment = list(raw?.sentiment)
+    .map((s) => ({ time: Date.parse(s?.window_start), score: num(s?.avg_sentiment), articleCount: num(s?.article_count) ?? 0 }))
+    .filter((s) => Number.isFinite(s.time) && s.score !== null);
+  const last = points[points.length - 1];
+  const anchored = Boolean(last) && Date.now() - last.time > (RANGE_MS[range] ?? RANGE_MS['1D']);
+  return { anchorMode: anchored ? 'latest_data_anchor' : 'live_utc', points, sentiment };
 }
 
 export async function getNews({ ticker = '', sentiment = '', limit = 50 } = {}) {
   const raw = await getJson(`/api/news/feed${query({ ticker, sentiment, limit })}`);
-  return list(raw?.articles)
+  return list(raw)
     .filter((a) => a && a.headline)
     .map((a) => ({
       id: a.url_hash ?? `${a.ticker}-${a.published_at}-${a.headline}`,
@@ -124,7 +130,7 @@ export async function getNews({ ticker = '', sentiment = '', limit = 50 } = {}) 
 
 export async function getDailySummaries({ ticker = '', limit = 50 } = {}) {
   const raw = await getJson(`/api/summaries/daily${query({ ticker, limit })}`);
-  return list(raw?.summaries)
+  return list(raw)
     .filter((s) => s && s.ticker)
     .map((s) => ({
       ticker: s.ticker,

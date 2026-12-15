@@ -184,7 +184,7 @@ export default function HomePage() {
               <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
                 <div>
                   <dt className="text-ink-soft">Data server</dt>
-                  <dd className="font-medium">{status.data.status === 'ok' ? 'Working' : status.data.status}</dd>
+                  <dd className="font-medium">{status.data.status === 'healthy' ? 'Working' : status.data.status}</dd>
                 </div>
                 <div>
                   <dt className="text-ink-soft">Database</dt>
