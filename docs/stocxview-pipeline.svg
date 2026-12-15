@@ -1,0 +1,260 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1339.1779999999999 1870.033333333333" width="1339.1779999999999" height="1870.033333333333" style="--bg:#FFFFFF;--fg:#27272A;background:var(--bg)">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap');
+  text { font-family: 'Inter', system-ui, sans-serif; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<g class="subgraph" data-id="SRC" data-label="Data sources">
+  <rect x="265.20950000000016" y="40" width="314.775" height="278.3" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="265.20950000000016" y="40" width="314.775" height="28" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="277.20950000000016" y="54" font-size="12" font-weight="600" fill="var(--_text-sec)" dy="4.199999999999999">Data sources</text>
+</g>
+<g class="subgraph" data-id="ING" data-label="Ingestion, MODE=LIVE or REPLAY">
+  <rect x="630.9845000000001" y="82.25" width="251.049" height="227.60000000000002" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="630.9845000000001" y="82.25" width="251.049" height="28" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="642.9845000000001" y="96.25" font-size="12" font-weight="600" fill="var(--_text-sec)" dy="4.199999999999999">Ingestion, MODE=LIVE or REPLAY</text>
+</g>
+<g class="subgraph" data-id="KAFKA" data-label="Kafka 3.9 KRaft">
+  <rect x="941.0335000000001" y="213.98333333333332" width="170.28" height="244.50000000000003" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="941.0335000000001" y="213.98333333333332" width="170.28" height="28" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="953.0335000000001" y="227.98333333333332" font-size="12" font-weight="600" fill="var(--_text-sec)" dy="4.199999999999999">Kafka 3.9 KRaft</text>
+</g>
+<g class="subgraph" data-id="SPARK" data-label="Spark Structured Streaming, 10 s micro-batches, docker compose profile: stream">
+  <rect x="257.72900000000016" y="510.4833333333334" width="1023.449" height="132.25" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="257.72900000000016" y="510.4833333333334" width="1023.449" height="28" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="269.72900000000016" y="524.4833333333333" font-size="12" font-weight="600" fill="var(--_text-sec)" dy="4.199999999999999">Spark Structured Streaming, 10 s micro-batches, docker compose profile: stream</text>
+</g>
+<g class="subgraph" data-id="MINIO" data-label="MinIO cold lake">
+  <rect x="72.16149999999996" y="743.0333333333333" width="218.44499999999996" height="303.40000000000003" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="72.16149999999996" y="743.0333333333333" width="218.44499999999996" height="28" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="84.16149999999996" y="757.0333333333333" font-size="12" font-weight="600" fill="var(--_text-sec)" dy="4.199999999999999">MinIO cold lake</text>
+</g>
+<g class="subgraph" data-id="PG" data-label="PostgreSQL 16 hot store, 14 days">
+  <rect x="111.23300000000003" y="1329.4333333333332" width="292.99199999999996" height="252.70000000000002" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="111.23300000000003" y="1329.4333333333332" width="292.99199999999996" height="28" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="123.23300000000003" y="1343.4333333333332" font-size="12" font-weight="600" fill="var(--_text-sec)" dy="4.199999999999999">PostgreSQL 16 hot store, 14 days</text>
+</g>
+<polyline class="edge" data-from="SPARK" data-to="MINIO" data-style="dotted" data-arrow-start="false" data-arrow-end="true" data-label="raw + DLQ, Parquet, checkpoints" points="257.72900000000016,642.7333333333333 257.72900000000016,670.7333333333333 181.384,670.7333333333333 181.38399999999996,743.0333333333333" fill="none" stroke="var(--_line)" stroke-width="1" stroke-dasharray="4 4" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="SPARK" data-to="PG" data-style="thick" data-arrow-start="false" data-arrow-end="true" data-label="foreachBatch upsert ON CONFLICT
+prices, headlines, 15-min rollups" points="257.72900000000016,642.7333333333333 257.72900000000016,670.7333333333333 334.07400000000007,670.7333333333333 334.07400000000007,1317.4333333333332 306.56100000000004,1317.4333333333332 306.56100000000004,1329.4333333333332" fill="none" stroke="var(--_line)" stroke-width="2" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="MINIO" data-to="AF" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="day's silver Parquet" points="181.38399999999996,1046.4333333333334 181.38399999999996,1161.0333333333333" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="AF" data-to="PG" data-style="thick" data-arrow-start="false" data-arrow-end="true" data-label="write daily_summaries
+delete rows over 14 days" points="181.38399999999996,1214.8333333333333 181.384,1317.4333333333332 208.89700000000002,1317.4333333333332 208.89700000000002,1329.4333333333332" fill="none" stroke="var(--_line)" stroke-width="2" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="PG" data-to="API" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="257.72900000000004,1582.1333333333332 257.72900000000004,1622.1333333333332" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="API" data-to="UI" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="polled every 10 s" points="257.72900000000004,1675.9333333333332 257.72900000000004,1776.2333333333331" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="YF" data-to="PP" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="453.57550000000015,110.9 579.9845000000001,110.9 613.9845000000001,110.9 613.9845000000001,144.7 630.9845000000001,144.7 646.9845000000001,144.7" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="RSS" data-to="NP" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="563.9845000000001,184.70000000000002 579.9845000000001,184.70000000000002 601.9845000000001,184.70000000000002 601.9845000000001,201.60000000000002 630.9845000000001,201.60000000000002 646.9845000000001,201.60000000000002" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="REP" data-to="RR" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="547.6825000000001,266.95000000000005 579.9845000000001,266.95000000000005 589.9845000000001,266.95000000000005 589.9845000000001,266.95 630.9845000000001,266.95000000000005 646.9845000000001,266.95000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="PP" data-to="T1" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="801.5665000000001,144.7 882.0335000000001,144.7 931.0335000000001,144.7 931.0335000000001,293.84999999999997 941.0335000000001,293.85 957.0335000000001,293.85" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="NP" data-to="T2" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="724.2755000000002,220.05 724.2755000000002,312.81666666666666 1018.3930000000001,312.81666666666666 1018.3930000000001,331.7833333333333" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="RR" data-to="T1" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="866.0335000000001,275.9166666666667 882.0335000000001,275.9166666666667 892.0335000000001,275.9166666666667 892.0335000000001,275.9166666666667 941.0335000000001,275.91666666666663 957.0335000000001,275.91666666666663" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="RR" data-to="T2" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="756.5090000000001,293.85 756.5090000000001,312.81666666666666 1018.3930000000001,312.81666666666666 1018.3930000000001,331.7833333333333" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="ING" data-to="T3" data-style="dotted" data-arrow-start="false" data-arrow-end="true" data-label="malformed replay and RSS records" points="630.9845000000001,309.85 630.9845000000001,430.1833333333334 941.0335000000001,430.18333333333334 957.0335000000001,430.18333333333334" fill="none" stroke="var(--_line)" stroke-width="1" stroke-dasharray="4 4" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="T1" data-to="S1" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1015.4290000000001,311.78333333333336 1015.4290000000001,474.64583333333337 352.13150000000013,474.64583333333337 352.13150000000013,563.7083333333334" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="T2" data-to="S1" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1018.3930000000001,385.5833333333333 1018.3930000000001,474.64583333333337 352.13150000000013,474.64583333333337 352.13150000000013,563.7083333333334" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="S1" data-to="T3" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="malformed" points="430.5340000000001,599.575 442.5340000000001,599.575 442.5340000000001,618.2833333333334 1281.178,618.2833333333334 1291.1779999999999,618.2833333333333 1291.1779999999999,498.4833333333334 612.9845000000001,498.4833333333334 612.9845000000001,417.88333333333344 941.0335000000001,417.8833333333333 957.0335000000001,417.8833333333333" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="S1" data-to="S2" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="430.5340000000001,581.6416666666668 442.5340000000001,581.6416666666668 442.5340000000001,581.3833333333334 470.5340000000001,581.3833333333334" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="S2" data-to="S3" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="682.9140000000001,581.3833333333334 722.9140000000001,581.3833333333334" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="S3" data-to="S4" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="892.3160000000001,581.3833333333334 932.3160000000001,581.3833333333334" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="S4" data-to="S5" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1075.7830000000001,590.6083333333335 1115.7830000000001,590.6083333333335" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<g class="edge-label" data-from="SPARK" data-to="MINIO" data-label="raw + DLQ, Parquet, checkpoints">
+  <rect x="95.88399999999999" y="677.7333333333333" width="170.902" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="181.33499999999998" y="692.8833333333333" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">raw + DLQ, Parquet, checkpoints</text>
+</g>
+<g class="edge-label" data-from="SPARK" data-to="PG" data-label="foreachBatch upsert ON CONFLICT
+prices, headlines, 15-min rollups">
+  <rect x="241.574" y="1081.4333333333334" width="184.56399999999996" height="44.6" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="333.856" y="1103.7333333333333" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)"><tspan x="333.856" dy="-3.3000000000000007">foreachBatch upsert ON CONFLICT</tspan><tspan x="333.856" dy="14.3">prices, headlines, 15-min rollups</tspan></text>
+</g>
+<g class="edge-label" data-from="MINIO" data-to="AF" data-label="day's silver Parquet">
+  <rect x="124.88399999999999" y="1095.7333333333333" width="112.69000000000001" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="181.22899999999998" y="1110.8833333333334" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">day&#39;s silver Parquet</text>
+</g>
+<g class="edge-label" data-from="AF" data-to="PG" data-label="write daily_summaries
+delete rows over 14 days">
+  <rect x="115.38399999999999" y="1249.8333333333333" width="131.69800000000004" height="44.6" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="181.233" y="1272.1333333333332" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)"><tspan x="181.233" dy="-3.3000000000000007">write daily_summaries</tspan><tspan x="181.233" dy="14.3">delete rows over 14 days</tspan></text>
+</g>
+<g class="edge-label" data-from="API" data-to="UI" data-label="polled every 10 s">
+  <rect x="210.22900000000007" y="1710.9333333333332" width="94.27600000000002" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="257.3670000000001" y="1726.0833333333333" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">polled every 10 s</text>
+</g>
+<g class="edge-label" data-from="ING" data-to="T3" data-label="malformed replay and RSS records">
+  <rect x="539.9845000000001" y="380.5833333333334" width="181.59400000000005" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="630.7815000000002" y="395.7333333333334" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">malformed replay and RSS records</text>
+</g>
+<g class="edge-label" data-from="S1" data-to="T3" data-label="malformed">
+  <rect x="579.9845000000001" y="437.1833333333334" width="65.17" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="612.5695000000002" y="452.33333333333337" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">malformed</text>
+</g>
+<g class="node" data-id="AF" data-label="Airflow DAG stocxview_eod_summary
+Mon-Fri 4:00 pm IST" data-shape="hexagon">
+  <polygon points="53.45,1161.0333333333333 309.3179999999999,1161.0333333333333 322.7679999999999,1187.9333333333334 309.3179999999999,1214.8333333333333 53.45,1214.8333333333333 40,1187.9333333333334" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="181.38399999999996" y="1187.9333333333334" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="181.38399999999996" dy="-3.9000000000000012">Airflow DAG stocxview_eod_summary</tspan><tspan x="181.38399999999996" dy="16.900000000000002">Mon-Fri 4:00 pm IST</tspan></text>
+</g>
+<g class="node" data-id="API" data-label="FastAPI :8000
+status, tickers, chart, news, summaries" data-shape="rectangle">
+  <rect x="124.86300000000008" y="1622.1333333333332" width="265.73199999999997" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="257.72900000000004" y="1649.0333333333333" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="257.72900000000004" dy="-3.9000000000000012">FastAPI :8000</tspan><tspan x="257.72900000000004" dy="16.900000000000002">status, tickers, chart, news, summaries</tspan></text>
+</g>
+<g class="node" data-id="UI" data-label="React + Vite :5173
+Home, Companies, News, Daily recap" data-shape="stadium">
+  <rect x="130.05000000000004" y="1776.2333333333331" width="255.35799999999995" height="53.800000000000004" rx="26.900000000000002" ry="26.900000000000002" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="257.72900000000004" y="1803.1333333333332" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="257.72900000000004" dy="-3.9000000000000012">React + Vite :5173</tspan><tspan x="257.72900000000004" dy="16.900000000000002">Home, Companies, News, Daily recap</tspan></text>
+</g>
+<g class="node" data-id="YF" data-label="Yahoo Finance
+1-min prices, 20 tickers" data-shape="rectangle">
+  <rect x="281.20950000000016" y="84" width="172.36599999999999" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="367.39250000000015" y="110.9" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="367.39250000000015" dy="-3.9000000000000012">Yahoo Finance</tspan><tspan x="367.39250000000015" dy="16.900000000000002">1-min prices, 20 tickers</tspan></text>
+</g>
+<g class="node" data-id="RSS" data-label="News RSS feeds
+ET, Livemint, Moneycontrol, Google News" data-shape="rectangle">
+  <rect x="281.20950000000016" y="157.8" width="282.775" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="422.59700000000015" y="184.70000000000002" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="422.59700000000015" dy="-3.9000000000000012">News RSS feeds</tspan><tspan x="422.59700000000015" dy="16.900000000000002">ET, Livemint, Moneycontrol, Google News</tspan></text>
+</g>
+<g class="node" data-id="REP" data-label="Replay files
+nifty20_prices.csv, market_news.jsonl
+Nifty 20 rows only, others skipped" data-shape="rectangle">
+  <rect x="281.20950000000016" y="231.60000000000002" width="266.47299999999996" height="70.7" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="414.44600000000014" y="266.95000000000005" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="414.44600000000014" dy="-12.350000000000001">Replay files</tspan><tspan x="414.44600000000014" dy="16.900000000000002">nifty20_prices.csv, market_news.jsonl</tspan><tspan x="414.44600000000014" dy="16.900000000000002">Nifty 20 rows only, others skipped</tspan></text>
+</g>
+<g class="node" data-id="PP" data-label="price_producer.py" data-shape="rectangle">
+  <rect x="646.9845000000001" y="126.25" width="154.582" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="724.2755000000002" y="144.7" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">price_producer.py</text>
+</g>
+<g class="node" data-id="NP" data-label="news_producer.py" data-shape="rectangle">
+  <rect x="646.9845000000001" y="183.15" width="154.582" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="724.2755000000002" y="201.60000000000002" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">news_producer.py</text>
+</g>
+<g class="node" data-id="RR" data-label="replay_runner.py
+one synced clock, 5-10x speed" data-shape="rectangle">
+  <rect x="646.9845000000001" y="240.05" width="219.049" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="756.5090000000001" y="266.95" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="756.5090000000001" dy="-3.9000000000000012">replay_runner.py</tspan><tspan x="756.5090000000001" dy="16.900000000000002">one synced clock, 5-10x speed</tspan></text>
+</g>
+<g class="node" data-id="T1" data-label="stock-prices
+key: ticker" data-shape="subroutine">
+  <rect x="957.0335000000001" y="257.98333333333335" width="116.791" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <line x1="965.0335000000001" y1="257.98333333333335" x2="965.0335000000001" y2="311.78333333333336" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <line x1="1065.8245000000002" y1="257.98333333333335" x2="1065.8245000000002" y2="311.78333333333336" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1015.4290000000001" y="284.8833333333333" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="1015.4290000000001" dy="-3.9000000000000012">stock-prices</tspan><tspan x="1015.4290000000001" dy="16.900000000000002">key: ticker</tspan></text>
+</g>
+<g class="node" data-id="T2" data-label="market-news
+key: url_hash" data-shape="subroutine">
+  <rect x="957.0335000000001" y="331.7833333333333" width="122.719" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <line x1="965.0335000000001" y1="331.7833333333333" x2="965.0335000000001" y2="385.5833333333333" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <line x1="1071.7525" y1="331.7833333333333" x2="1071.7525" y2="385.5833333333333" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1018.3930000000001" y="358.6833333333333" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="1018.3930000000001" dy="-3.9000000000000012">market-news</tspan><tspan x="1018.3930000000001" dy="16.900000000000002">key: url_hash</tspan></text>
+</g>
+<g class="node" data-id="T3" data-label="market-news-dlq" data-shape="subroutine">
+  <rect x="957.0335000000001" y="405.58333333333337" width="138.28" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <line x1="965.0335000000001" y1="405.58333333333337" x2="965.0335000000001" y2="442.48333333333335" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <line x1="1087.3135000000002" y1="405.58333333333337" x2="1087.3135000000002" y2="442.48333333333335" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1026.1735" y="424.03333333333336" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">market-news-dlq</text>
+</g>
+<g class="node" data-id="S1" data-label="Validate JSON
+bad records to DLQ" data-shape="rectangle">
+  <rect x="273.72900000000016" y="563.7083333333334" width="156.80499999999998" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="352.13150000000013" y="590.6083333333333" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="352.13150000000013" dy="-3.9000000000000012">Validate JSON</tspan><tspan x="352.13150000000013" dy="16.900000000000002">bad records to DLQ</tspan></text>
+</g>
+<g class="node" data-id="S2" data-label="Dedupe news
+10-min watermark on url_hash" data-shape="rectangle">
+  <rect x="470.5340000000001" y="554.4833333333333" width="212.38" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="576.7240000000002" y="581.3833333333333" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="576.7240000000002" dy="-3.9000000000000012">Dedupe news</tspan><tspan x="576.7240000000002" dy="16.900000000000002">10-min watermark on url_hash</tspan></text>
+</g>
+<g class="node" data-id="S3" data-label="Map headline to ticker
+aliases.json" data-shape="rectangle">
+  <rect x="722.9140000000001" y="554.4833333333333" width="169.402" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="807.6150000000001" y="581.3833333333333" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="807.6150000000001" dy="-3.9000000000000012">Map headline to ticker</tspan><tspan x="807.6150000000001" dy="16.900000000000002">aliases.json</tspan></text>
+</g>
+<g class="node" data-id="S4" data-label="VADER sentiment
+-1 to +1" data-shape="rectangle">
+  <rect x="932.3160000000001" y="554.4833333333333" width="143.467" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1004.0495000000002" y="581.3833333333333" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="1004.0495000000002" dy="-3.9000000000000012">VADER sentiment</tspan><tspan x="1004.0495000000002" dy="16.900000000000002">-1 to +1</tspan></text>
+</g>
+<g class="node" data-id="S5" data-label="15-min windows
+sliding every 5 min" data-shape="rectangle">
+  <rect x="1115.7830000000001" y="563.7083333333334" width="149.395" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1190.4805000000001" y="590.6083333333333" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="1190.4805000000001" dy="-3.9000000000000012">15-min windows</tspan><tspan x="1190.4805000000001" dy="16.900000000000002">sliding every 5 min</tspan></text>
+</g>
+<g class="node" data-id="B1" data-label="bronze-raw
+raw events, DLQ archive" data-shape="cylinder">
+  <rect x="88.16149999999996" y="969.6333333333333" width="186.44499999999996" height="53.80000000000001" fill="var(--_node-fill)" stroke="none" />
+  <line x1="88.16149999999996" y1="969.6333333333333" x2="88.16149999999996" y2="1023.4333333333334" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <line x1="274.6064999999999" y1="969.6333333333333" x2="274.6064999999999" y2="1023.4333333333334" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="181.38399999999996" cy="1023.4333333333334" rx="93.22249999999998" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="181.38399999999996" cy="969.6333333333333" rx="93.22249999999998" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="181.38399999999996" y="996.5333333333333" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="181.38399999999996" dy="-3.9000000000000012">bronze-raw</tspan><tspan x="181.38399999999996" dy="16.900000000000002">raw events, DLQ archive</tspan></text>
+</g>
+<g class="node" data-id="B2" data-label="silver-parquet
+year/month/day" data-shape="cylinder">
+  <rect x="88.16149999999996" y="794.0333333333333" width="133.834" height="53.80000000000001" fill="var(--_node-fill)" stroke="none" />
+  <line x1="88.16149999999996" y1="794.0333333333333" x2="88.16149999999996" y2="847.8333333333333" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <line x1="221.99549999999996" y1="794.0333333333333" x2="221.99549999999996" y2="847.8333333333333" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="155.07849999999996" cy="847.8333333333333" rx="66.917" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="155.07849999999996" cy="794.0333333333333" rx="66.917" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="155.07849999999996" y="820.9333333333333" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="155.07849999999996" dy="-3.9000000000000012">silver-parquet</tspan><tspan x="155.07849999999996" dy="16.900000000000002">year/month/day</tspan></text>
+</g>
+<g class="node" data-id="B3" data-label="spark-checkpoints
+one folder per query" data-shape="cylinder">
+  <rect x="88.16149999999996" y="881.8333333333333" width="161.251" height="53.80000000000001" fill="var(--_node-fill)" stroke="none" />
+  <line x1="88.16149999999996" y1="881.8333333333333" x2="88.16149999999996" y2="935.6333333333332" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <line x1="249.41249999999997" y1="881.8333333333333" x2="249.41249999999997" y2="935.6333333333332" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="168.78699999999998" cy="935.6333333333332" rx="80.6255" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="168.78699999999998" cy="881.8333333333333" rx="80.6255" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="168.78699999999998" y="908.7333333333332" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="168.78699999999998" dy="-3.9000000000000012">spark-checkpoints</tspan><tspan x="168.78699999999998" dy="16.900000000000002">one folder per query</tspan></text>
+</g>
+<g class="node" data-id="P1" data-label="stock_prices" data-shape="cylinder">
+  <rect x="267.72900000000004" y="1380.4333333333332" width="120.49600000000001" height="36.900000000000006" fill="var(--_node-fill)" stroke="none" />
+  <line x1="267.72900000000004" y1="1380.4333333333332" x2="267.72900000000004" y2="1417.3333333333333" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <line x1="388.225" y1="1380.4333333333332" x2="388.225" y2="1417.3333333333333" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="327.97700000000003" cy="1417.3333333333333" rx="60.248000000000005" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="327.97700000000003" cy="1380.4333333333332" rx="60.248000000000005" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="327.97700000000003" y="1398.8833333333332" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">stock_prices</text>
+</g>
+<g class="node" data-id="P2" data-label="news_events" data-shape="cylinder">
+  <rect x="127.23300000000003" y="1380.4333333333332" width="120.49599999999998" height="36.900000000000006" fill="var(--_node-fill)" stroke="none" />
+  <line x1="127.23300000000003" y1="1380.4333333333332" x2="127.23300000000003" y2="1417.3333333333333" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <line x1="247.729" y1="1380.4333333333332" x2="247.729" y2="1417.3333333333333" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="187.48100000000002" cy="1417.3333333333333" rx="60.24799999999999" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="187.48100000000002" cy="1380.4333333333332" rx="60.24799999999999" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="187.48100000000002" y="1398.8833333333332" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">news_events</text>
+</g>
+<g class="node" data-id="P3" data-label="sentiment_rollups" data-shape="cylinder">
+  <rect x="127.23300000000003" y="1522.2333333333331" width="145.69" height="36.900000000000006" fill="var(--_node-fill)" stroke="none" />
+  <line x1="127.23300000000003" y1="1522.2333333333331" x2="127.23300000000003" y2="1559.1333333333332" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <line x1="272.923" y1="1522.2333333333331" x2="272.923" y2="1559.1333333333332" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="200.07800000000003" cy="1559.1333333333332" rx="72.845" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="200.07800000000003" cy="1522.2333333333331" rx="72.845" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="200.07800000000003" y="1540.6833333333332" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">sentiment_rollups</text>
+</g>
+<g class="node" data-id="P4" data-label="daily_summaries" data-shape="cylinder">
+  <rect x="127.23300000000003" y="1451.3333333333333" width="141.244" height="36.900000000000006" fill="var(--_node-fill)" stroke="none" />
+  <line x1="127.23300000000003" y1="1451.3333333333333" x2="127.23300000000003" y2="1488.2333333333333" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <line x1="268.47700000000003" y1="1451.3333333333333" x2="268.47700000000003" y2="1488.2333333333333" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="197.85500000000002" cy="1488.2333333333333" rx="70.622" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="197.85500000000002" cy="1451.3333333333333" rx="70.622" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="197.85500000000002" y="1469.7833333333333" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">daily_summaries</text>
+</g>
+</svg>
